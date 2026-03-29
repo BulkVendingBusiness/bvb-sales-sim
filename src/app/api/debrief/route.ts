@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const prompt = `Lead: ${leadName || 'Unknown'} (Interested in ${leadPackage || 'Unknown'})\n\nTranscript:\n${transcript}`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite", // Utilizing the more efficient model as explicitly specified
+      model: "gemini-1.5-flash",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         systemInstruction,
@@ -24,7 +24,16 @@ export async function POST(req: Request) {
       }
     });
 
-    const jsonResult = JSON.parse(response.text!);
+    let jsonResult;
+    try {
+      const text = response.text || "{}";
+      // Sanitize response text in case Gemini wraps it in markdown code blocks
+      const cleanedText = text.replace(/```json\n?|```/g, "").trim();
+      jsonResult = JSON.parse(cleanedText);
+    } catch (parseError) {
+      console.error("JSON Parsing Error in Debrief:", parseError, "Raw text:", response.text);
+      throw new Error("Invalid format received from AI");
+    }
 
     if (leadId && leadId !== "local") {
       const { error } = await supabase.from("simulations").insert({
@@ -38,8 +47,11 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(jsonResult);
-  } catch (error) {
+  } catch (error: any) {
     console.error("Debrief API Error:", error);
-    return NextResponse.json({ error: "Failed to generate debrief" }, { status: 500 });
+    return NextResponse.json({ 
+      error: "Failed to generate debrief",
+      details: error.message 
+    }, { status: 500 });
   }
 }
