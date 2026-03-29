@@ -26,8 +26,9 @@ function SimulationContent() {
   const [customVibe, setCustomVibe] = useState(searchParams.get("vibe") || "");
   const [leadBudget, setLeadBudget] = useState(searchParams.get("budget") || "10000");
   const [leadCreditScore, setLeadCreditScore] = useState(searchParams.get("credit") || "720");
+  const [voiceId, setVoiceId] = useState(searchParams.get("voiceId") || "");
 
-  const { speak } = useProspectVoice(customAge, customGender);
+  const { speak } = useProspectVoice(customAge, customGender, voiceId || undefined);
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [isInitializing, setIsInitializing] = useState(true);
@@ -47,6 +48,7 @@ function SimulationContent() {
           setCustomVibe(data.persona_type);
           setLeadBudget(data.budget?.toString() || "10000");
           setLeadCreditScore(data.credit_score?.toString() || "720");
+          setVoiceId(data.voice_id || "");
           
           setMessages([{
             id: "1",

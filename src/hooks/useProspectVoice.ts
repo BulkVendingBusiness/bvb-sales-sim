@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 
-export function useProspectVoice(ageStr: string | null, genderStr: string | null) {
+export function useProspectVoice(ageStr: string | null, genderStr: string | null, voiceId?: string | null) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
     const loadVoices = () => {
       setVoices(window.speechSynthesis.getVoices());
     };
@@ -12,13 +13,13 @@ export function useProspectVoice(ageStr: string | null, genderStr: string | null
   }, []);
 
   const speak = (text: string) => {
-    if (!window.speechSynthesis) return;
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
 
     window.speechSynthesis.cancel(); // stop any current speech
 
     const utterance = new SpeechSynthesisUtterance(text);
     
-    // Default rate
+    // Default rate based on age
     let rate = 1.0;
     const age = parseInt(ageStr || '40', 10);
     if (!isNaN(age)) {
@@ -27,7 +28,7 @@ export function useProspectVoice(ageStr: string | null, genderStr: string | null
     }
     utterance.rate = rate;
 
-    // Default pitch
+    // Default pitch based on gender
     let pitch = 1.0;
     const gender = (genderStr || 'Male').toLowerCase();
     if (gender === 'female') {
@@ -37,28 +38,37 @@ export function useProspectVoice(ageStr: string | null, genderStr: string | null
     }
     utterance.pitch = pitch;
 
-    // Try to find a matching voice if possible
+    // Voice selection
     if (voices.length > 0) {
       const preferredVoices = voices.filter(v => v.lang.startsWith('en-'));
-      
-      // Strict Gender Match
-      const genderMatch = preferredVoices.filter(v => 
-        gender === 'female' ? (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('samantha')) : 
-        gender === 'male' ? (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('mark')) : false
-      );
-      
-      // Age Heuristic (Select specific voices for older/younger if available)
-      let finalVoice = genderMatch.length > 0 ? genderMatch[0] : preferredVoices[0];
-      
-      if (genderMatch.length > 1) {
-        if (age > 50) {
-          // Prefer voices that sound more mature if possible (heuristic based on common names)
+      let finalVoice: SpeechSynthesisVoice | undefined;
+
+      // Priority 1: Match by voice_id if provided
+      if (voiceId) {
+        const vid = voiceId.toLowerCase();
+        finalVoice = preferredVoices.find(v => v.name.toLowerCase().includes(vid));
+      }
+
+      // Priority 2: Match by gender heuristic
+      if (!finalVoice) {
+        const genderMatch = preferredVoices.filter(v => 
+          gender === 'female' 
+            ? (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('samantha')) 
+            : (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('mark'))
+        );
+        
+        if (genderMatch.length > 1 && age > 50) {
           finalVoice = genderMatch.find(v => v.name.includes('Natural')) || genderMatch[genderMatch.length - 1];
-        } else {
+        } else if (genderMatch.length > 0) {
           finalVoice = genderMatch[0];
         }
       }
-      
+
+      // Priority 3: Any English voice
+      if (!finalVoice && preferredVoices.length > 0) {
+        finalVoice = preferredVoices[0];
+      }
+
       if (finalVoice) {
         utterance.voice = finalVoice;
       }

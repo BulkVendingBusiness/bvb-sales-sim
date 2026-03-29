@@ -5,8 +5,11 @@ CREATE TABLE IF NOT EXISTS leads (
   gender text,
   machine_goal text,
   budget numeric,
+  credit_score integer,
   persona_type text,
   initial_objection text,
+  voice_id text,
+  urgency text default 'Attention',
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
