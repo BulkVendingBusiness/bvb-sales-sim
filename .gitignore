@@ -43,3 +43,6 @@ next-env.d.ts
 # Large binaries
 c.node
 .firebase
+
+.vercel
+.env*.local
