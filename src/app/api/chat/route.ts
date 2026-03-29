@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     }));
 
     const response = await ai.models.generateContent({
-      model: "models/gemini-1.5-pro",
+      model: "models/gemini-3.1-pro-preview",
       contents,
       config: {
         systemInstruction,

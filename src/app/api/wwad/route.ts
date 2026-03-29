@@ -29,7 +29,7 @@ BVB Relocation Policy (Do NOT offer 'Money Back' or refunds):
     const prompt = `Review the following sales transcript and provide the 2-sentence script the Rep should say next:\n\n${transcript}`;
 
     const response = await ai.models.generateContent({
-      model: "models/gemini-1.5-pro",
+      model: "models/gemini-3.1-flash-lite-preview",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         systemInstruction,
