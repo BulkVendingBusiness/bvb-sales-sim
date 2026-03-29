@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const prompt = `Lead: ${leadName || 'Unknown'} (Interested in ${leadPackage || 'Unknown'})\n\nTranscript:\n${transcript}`;
 
     const response = await ai.models.generateContent({
-      model: "models/gemini-3.1-pro-preview",
+      model: "models/gemini-3.1-flash-lite-preview",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         systemInstruction,
