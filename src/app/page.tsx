@@ -12,12 +12,46 @@ export default function LeadInventoryDashboard() {
   const [customGender, setCustomGender] = useState("Male");
   const [customAge, setCustomAge] = useState("45");
   const [customVibe, setCustomVibe] = useState("");
+  const [customBudget, setCustomBudget] = useState("10000");
+  const [customCreditScore, setCustomCreditScore] = useState("720");
+
+  const handleGenerateRandom = () => {
+    const firstNames = ["James", "Robert", "John", "Michael", "David", "Mary", "Patricia", "Jennifer", "Linda", "Elizabeth"];
+    const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"];
+    const vibes = ["Skeptical", "Excited", "Analytical", "Tire-Kicker", "Professional"];
+    const genders = ["Male", "Female"];
+    
+    const gender = genders[Math.floor(Math.random() * genders.length)];
+    const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+    const age = Math.floor(Math.random() * (70 - 22 + 1)) + 22;
+    const budget = [1000, 2500, 5000, 10000, 25000, 50000][Math.floor(Math.random() * 6)];
+    const credit = Math.floor(Math.random() * (850 - 500 + 1)) + 500;
+    const vibe = vibes[Math.floor(Math.random() * vibes.length)];
+
+    setCustomName(name);
+    setCustomGender(gender);
+    setCustomAge(age.toString());
+    setCustomBudget(budget.toString());
+    setCustomCreditScore(credit.toString());
+    setCustomVibe(vibe);
+    
+    if (budget < 5000) {
+      setCustomObjection("I love the business, but I just don't have the capital right now.");
+    } else {
+      setCustomObjection("I'm interested, but how much time will I really spend on this?");
+    }
+  };
 
   const handleCustomSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customName || !customObjection || !customGoal) return;
     
     // Save to Supabase
+    let finalObjection = customObjection;
+    if (parseInt(customBudget) < 5000) {
+      finalObjection = "I love the business, but I just don't have the capital right now.";
+    }
+
     const { data: lead, error } = await supabase
       .from('leads')
       .insert({
@@ -26,7 +60,9 @@ export default function LeadInventoryDashboard() {
         gender: customGender,
         machine_goal: customGoal,
         persona_type: customVibe || 'Neutral',
-        initial_objection: customObjection
+        initial_objection: finalObjection,
+        budget: parseInt(customBudget),
+        credit_score: parseInt(customCreditScore)
       })
       .select('id')
       .single();
@@ -197,14 +233,45 @@ export default function LeadInventoryDashboard() {
               </div>
               <div>
                 <label className="text-[var(--color-on-surface-variant)] text-xs tracking-widest uppercase mb-2 block">Initial Machine Goal</label>
-                <input 
-                  type="text" 
-                  value={customGoal} 
-                  onChange={(e) => setCustomGoal(e.target.value)} 
-                  required 
-                  placeholder="e.g. 15 Machines"
-                  className="w-full bg-[var(--color-surface-container-highest)] text-[var(--color-on-surface)] p-4 rounded-[var(--radius-sm)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)]"
-                />
+                <div className="flex gap-4">
+                  <input 
+                    type="text" 
+                    value={customGoal} 
+                    onChange={(e) => setCustomGoal(e.target.value)} 
+                    required 
+                    placeholder="e.g. 15 Machines"
+                    className="flex-1 bg-[var(--color-surface-container-highest)] text-[var(--color-on-surface)] p-4 rounded-[var(--radius-sm)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)]"
+                  />
+                  <button 
+                    type="button"
+                    onClick={handleGenerateRandom}
+                    className="px-6 bg-[var(--color-surface-container-highest)] text-[var(--color-secondary)] border border-[var(--color-secondary)] rounded-[var(--radius-sm)] hover:bg-[var(--color-secondary)] hover:text-white transition-all text-xs font-bold uppercase tracking-widest"
+                  >
+                    Randomize
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <label className="text-[var(--color-on-surface-variant)] text-xs tracking-widest uppercase mb-2 block">Budget ($)</label>
+                  <input 
+                    type="number" 
+                    value={customBudget} 
+                    onChange={(e) => setCustomBudget(e.target.value)} 
+                    className="w-full bg-[var(--color-surface-container-highest)] text-[var(--color-on-surface)] p-4 rounded-[var(--radius-sm)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[var(--color-on-surface-variant)] text-xs tracking-widest uppercase mb-2 block">Credit Score (300-850)</label>
+                  <input 
+                    type="number" 
+                    min="300" max="850"
+                    value={customCreditScore} 
+                    onChange={(e) => setCustomCreditScore(e.target.value)} 
+                    className="w-full bg-[var(--color-surface-container-highest)] text-[var(--color-on-surface)] p-4 rounded-[var(--radius-sm)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)]"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-6">

@@ -24,6 +24,8 @@ function SimulationContent() {
   const [customGender, setCustomGender] = useState(searchParams.get("gender") || "Male");
   const [customAge, setCustomAge] = useState(searchParams.get("age") || "45");
   const [customVibe, setCustomVibe] = useState(searchParams.get("vibe") || "");
+  const [leadBudget, setLeadBudget] = useState(searchParams.get("budget") || "10000");
+  const [leadCreditScore, setLeadCreditScore] = useState(searchParams.get("credit") || "720");
 
   const { speak } = useProspectVoice(customAge, customGender);
 
@@ -43,6 +45,8 @@ function SimulationContent() {
           setCustomGender(data.gender);
           setCustomAge(data.age.toString());
           setCustomVibe(data.persona_type);
+          setLeadBudget(data.budget?.toString() || "10000");
+          setLeadCreditScore(data.credit_score?.toString() || "720");
           
           setMessages([{
             id: "1",
@@ -154,7 +158,11 @@ function SimulationContent() {
       const res = await fetch("/api/wwad", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages }),
+        body: JSON.stringify({ 
+          messages,
+          leadBudget: parseInt(leadBudget),
+          leadCreditScore: parseInt(leadCreditScore)
+        }),
       });
       const data = await res.json();
       if (data.text) {

@@ -1,0 +1,8 @@
+remote: warning: File .firebase/sales-sim/functions/.next/dev/cache/turbopack/3e37bb42/00000179.sst is 57.95 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: error: Trace: 3945f4fd9eed97ab0fb72d5a6eef8004d718ed1f49fe50641c9644a3d57cfb5b        
+remote: error: See https://gh.io/lfs for more information.        
+remote: error: File .firebase/sales-sim/functions/node_modules/@next/swc-win32-x64-msvc/next-swc.win32-x64-msvc.node is 130.37 MB; this exceeds GitHub's file size limit of 100.00 MB        
+remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+To https://github.com/BulkVendingBusiness/bvb-sales-sim.git
+ ! [remote rejected]   main -> main (pre-receive hook declined)
+error: failed to push some refs to 'https://github.com/BulkVendingBusiness/bvb-sales-sim.git'
