@@ -1,0 +1,33 @@
+Γû▓ Next.js 16.2.1 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+
+> Build error occurred
+Error: Turbopack build failed with 1 errors:
+./src/app/simulation/page.tsx:5:1
+Module not found: Can't resolve 'ai/react'
+  3 | import Link from "next/link";
+  4 | import { useState, useRef, useEffect } from "react";
+> 5 | import { useChat } from "ai/react";
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  6 |
+  7 | export default function SimulationPage() {
+  8 |   const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
+
+
+
+Import traces:
+  Client Component Browser:
+    ./src/app/simulation/page.tsx [Client Component Browser]
+    ./src/app/simulation/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./src/app/simulation/page.tsx [Client Component SSR]
+    ./src/app/simulation/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+    at <unknown> (./src/app/simulation/page.tsx:5:1)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)

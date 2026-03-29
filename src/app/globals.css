@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-surface-base: #0a0a0c;
+  --color-surface-container: #16161a;
+  --color-surface-container-high: #1c1c22;
+  --color-surface-bright: #2c2d35;
+  --color-surface-container-lowest: #000000;
+  --color-surface-container-low: #0f0f13;
+  --color-surface-tint: #00e5ff;
+  
+  --color-primary: #00e5ff;
+  --color-primary-container: #00b3cc;
+  --color-on-primary-fixed: #000000;
+  
+  --color-secondary: #ffd709;
+  --color-on-secondary-fixed: #453900;
+  
+  --color-tertiary: #ff7162;
+  --color-error: #ff6e84;
+  --color-tertiary-container: #f9362c;
+  --color-on-tertiary-container: #000000;
+  
+  --color-on-surface: #ffffff;
+  --color-on-surface-variant: #adaaaa;
+  --color-outline-variant: #484847;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-manrope), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --radius-sharp: 0px;
+  --radius-sm: 0.125rem;
+  --radius-DEFAULT: 0.25rem;
+  --radius-md: 0.375rem;
+
+  --spacing-8: 1.75rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-surface-base);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+}
+
+/* Base Headings Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+/* Glassmorphism utility */
+.glass-header {
+  background-color: rgba(14, 14, 14, 0.7);
+  backdrop-filter: blur(20px);
+}
+
+/* Gradient surfaces */
+.bg-primary-gradient {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-container) 100%);
+}
+
+.shadow-ambient {
+  box-shadow: 0 0 32px 0 rgba(149, 170, 255, 0.08); /* surface-tint #95aaff @ 8% */
+}
+
+/* Ghost border */
+.border-ghost {
+  border: 1px solid rgba(72, 72, 71, 0.15); /* outline-variant #484847 @ 15% */
+}
+
+@keyframes joltSpring {
+  0% { transform: scale(0.6) translateY(20px); opacity: 0; }
+  20% { transform: scale(1.1) translateY(0); opacity: 1; }
+  85% { transform: scale(1.15) translateY(-5px); opacity: 1; }
+  100% { transform: scale(0.9) translateY(-20px); opacity: 0; }
+}
+
+.animate-jolt-spring {
+  animation: joltSpring 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
