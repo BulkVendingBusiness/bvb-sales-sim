@@ -213,7 +213,7 @@ export default function LeadInventoryDashboard() {
         {leads.map((lead) => (
           <div
             key={lead.id}
-            className="group flex flex-col p-6 bg-[var(--color-surface-container)] rounded-[var(--radius-DEFAULT)] hover:bg-[var(--color-surface-container-high)] transition-all duration-300 shadow-md hover:shadow-xl relative"
+            className="group flex flex-col p-6 bg-[#1a1a1a] rounded-[var(--radius-DEFAULT)] hover:bg-[#222228] transition-all duration-300 shadow-md hover:shadow-xl relative border border-white/[0.04]"
           >
             {/* Delete button */}
             <button
@@ -227,9 +227,10 @@ export default function LeadInventoryDashboard() {
             {/* Avatar */}
             <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-[var(--radius-sm)] bg-[#111111] flex items-center justify-center">
               <img 
-                src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(lead.name)}&backgroundColor=0a0a0c`}
+                src={`https://i.pravatar.cc/300?u=${encodeURIComponent(lead.name)}`}
                 alt={lead.name} 
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 p-4" 
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                style={{ filter: 'contrast(1.05) saturate(0.85)' }}
               />
             </div>
 
@@ -246,13 +247,13 @@ export default function LeadInventoryDashboard() {
 
             {/* Stats Row */}
             <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="bg-[var(--color-surface-container-low)] p-3 rounded-[var(--radius-sm)] text-center">
+              <div className="glass-badge p-3 rounded-[var(--radius-sm)] text-center">
                 <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase">Budget</div>
                 <div className="text-sm font-bold text-[#60A5FA] mt-1">
                   ${lead.budget ? lead.budget.toLocaleString() : '0'}
                 </div>
               </div>
-              <div className="bg-[var(--color-surface-container-low)] p-3 rounded-[var(--radius-sm)] text-center">
+              <div className="glass-badge p-3 rounded-[var(--radius-sm)] text-center">
                 <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase">Credit</div>
                 <div className={`text-sm font-bold mt-1 ${getCreditColor(lead.credit_score || 0)}`}>
                   {lead.credit_score || 'N/A'}
@@ -272,7 +273,7 @@ export default function LeadInventoryDashboard() {
             {/* Start Call Button */}
             <div className="mt-auto">
               <Link
-                href={`/simulation?leadId=${lead.id}&avatar=${encodeURIComponent(`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(lead.name)}`)}&isCustom=true`}
+                href={`/simulation?leadId=${lead.id}&avatar=${encodeURIComponent(`https://i.pravatar.cc/300?u=${encodeURIComponent(lead.name)}`)}&isCustom=true`}
                 className="block text-center w-full bg-primary-gradient text-[var(--color-on-primary-fixed)] text-sm font-bold uppercase tracking-wider px-6 py-4 rounded-[var(--radius-DEFAULT)] hover:shadow-ambient transition-all duration-300"
               >
                 Start Call

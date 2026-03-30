@@ -49,6 +49,7 @@ function SimulationContent() {
           setLeadBudget(data.budget?.toString() || "10000");
           setLeadCreditScore(data.credit_score?.toString() || "720");
           setVoiceId(data.voice_id || "");
+          setLeadAvatar(`https://i.pravatar.cc/300?u=${encodeURIComponent(data.name)}`);
           
           setMessages([{
             id: "1",
