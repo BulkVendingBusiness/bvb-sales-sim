@@ -73,9 +73,24 @@ export default function LeadInventoryDashboard() {
     }
   };
 
+  // Initials helper
+  const getInitials = (name: string) => {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    return name.slice(0, 2).toUpperCase();
+  };
+
+  // Urgency-based avatar background
+  const getUrgencyBg = (urgency: string) => {
+    if (urgency === "Urgency") return "bg-gradient-to-br from-red-600 to-red-900";
+    if (urgency === "Trust") return "bg-gradient-to-br from-blue-600 to-blue-900";
+    if (urgency === "Attention") return "bg-gradient-to-br from-amber-600 to-amber-900";
+    return "bg-gradient-to-br from-slate-600 to-slate-800";
+  };
+
   const handleGenerateRandom = () => {
-    const firstNames = ["James", "Robert", "John", "Michael", "David", "Mary", "Patricia", "Jennifer", "Linda", "Elizabeth"];
-    const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"];
+    const firstNames = ["James","Robert","Maria","Wei","Fatima","Andrei","Priya","Carlos","Yuki","Olga","Kwame","Amara","Raj","Sofia","Hassan","Ingrid","Tomás","Mei","Kofi","Leila","Diego","Aisha","Jin","Irina","Samuel","Chioma","Lars","Nalini","Pedro","Zara"];
+    const lastNames = ["Smith","Nakamura","Okafor","Petrov","Singh","García","Müller","Al-Rashid","Kim","Johansson","Chen","Obi","Fernández","Nguyen","Ivanov","Patel","Abadi","Eriksson","Tanaka","Williams","Santos","Brown","Mensah","Kovacs","Dubois"];
     const vibes = ["Skeptical", "Excited", "Analytical", "Tire-Kicker", "Professional"];
     const genders = ["Male", "Female"];
     
@@ -163,6 +178,13 @@ export default function LeadInventoryDashboard() {
     return "bg-gray-400";
   };
 
+  const getUrgencyLabel = (urgency: string) => {
+    if (urgency === "Urgency") return "HOT";
+    if (urgency === "Trust") return "WARM";
+    if (urgency === "Attention") return "COLD";
+    return "NEW";
+  };
+
   return (
     <main className="min-h-screen bg-[var(--color-surface-base)] text-[var(--color-on-surface)] p-8">
       {/* Header */}
@@ -224,44 +246,38 @@ export default function LeadInventoryDashboard() {
               ✕
             </button>
 
-            {/* Avatar */}
-            <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-[var(--radius-sm)] bg-[#111111] flex items-center justify-center">
-              <img 
-                src={`https://i.pravatar.cc/300?u=${encodeURIComponent(lead.name)}`}
-                alt={lead.name} 
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                style={{ filter: 'contrast(1.05) saturate(0.85)' }}
-              />
-            </div>
-
-            {/* Info */}
-            <div className="flex flex-col gap-1 mb-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-[#FFFFFF]">{lead.name}</h2>
-                <div className="flex items-center gap-2" title={`Status: ${lead.urgency || 'Attention'}`}>
-                  <span className={`inline-block w-3 h-3 rounded-full ${getUrgencyDot(lead.urgency || 'Attention')}`}></span>
-                </div>
+            {/* Initials Avatar + Info Row */}
+            <div className="flex items-center gap-4 mb-5">
+              <div className={`w-14 h-14 min-w-[3.5rem] rounded-full flex items-center justify-center text-lg font-extrabold text-white tracking-wide ${getUrgencyBg(lead.urgency || 'Attention')}`}>
+                {getInitials(lead.name)}
               </div>
-              <div className="text-[var(--color-on-surface-variant)] text-sm">{lead.persona_type} · Age {lead.age} · {lead.gender}</div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xl font-bold text-[#FFFFFF] truncate">{lead.name}</h2>
+                  <span className={`inline-block w-2.5 h-2.5 rounded-full flex-shrink-0 ${getUrgencyDot(lead.urgency || 'Attention')}`}></span>
+                  <span className="text-[10px] font-bold tracking-widest text-[var(--color-on-surface-variant)] uppercase">{getUrgencyLabel(lead.urgency || 'Attention')}</span>
+                </div>
+                <div className="text-[var(--color-on-surface-variant)] text-sm mt-0.5">{lead.persona_type} · Age {lead.age} · {lead.gender}</div>
+              </div>
             </div>
 
-            {/* Stats Row */}
-            <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="glass-badge p-3 rounded-[var(--radius-sm)] text-center">
-                <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase">Budget</div>
-                <div className="text-sm font-bold text-[#60A5FA] mt-1">
+            {/* Stats Row — Enlarged */}
+            <div className="grid grid-cols-3 gap-3 mb-5">
+              <div className="glass-badge p-4 rounded-[var(--radius-sm)] text-center">
+                <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase mb-1">Budget</div>
+                <div className="text-lg font-extrabold text-[#60A5FA]">
                   ${lead.budget ? lead.budget.toLocaleString() : '0'}
                 </div>
               </div>
-              <div className="glass-badge p-3 rounded-[var(--radius-sm)] text-center">
-                <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase">Credit</div>
-                <div className={`text-sm font-bold mt-1 ${getCreditColor(lead.credit_score || 0)}`}>
+              <div className="glass-badge p-4 rounded-[var(--radius-sm)] text-center">
+                <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase mb-1">Credit</div>
+                <div className={`text-lg font-extrabold ${getCreditColor(lead.credit_score || 0)}`}>
                   {lead.credit_score || 'N/A'}
                 </div>
               </div>
-              <div className="bg-[var(--color-surface-container-low)] p-3 rounded-[var(--radius-sm)] text-center">
-                <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase">Machines</div>
-                <div className="text-sm font-bold text-[#FFFFFF] mt-1">{lead.machine_goal || '10'}</div>
+              <div className="glass-badge p-4 rounded-[var(--radius-sm)] text-center">
+                <div className="text-[var(--color-on-surface-variant)] text-[10px] tracking-widest uppercase mb-1">Machines</div>
+                <div className="text-lg font-extrabold text-[#FFFFFF]">{lead.machine_goal || '10'}</div>
               </div>
             </div>
 
@@ -273,7 +289,7 @@ export default function LeadInventoryDashboard() {
             {/* Start Call Button */}
             <div className="mt-auto">
               <Link
-                href={`/simulation?leadId=${lead.id}&avatar=${encodeURIComponent(`https://i.pravatar.cc/300?u=${encodeURIComponent(lead.name)}`)}&isCustom=true`}
+                href={`/simulation?leadId=${lead.id}&isCustom=true`}
                 className="block text-center w-full bg-primary-gradient text-[var(--color-on-primary-fixed)] text-sm font-bold uppercase tracking-wider px-6 py-4 rounded-[var(--radius-DEFAULT)] hover:shadow-ambient transition-all duration-300"
               >
                 Start Call

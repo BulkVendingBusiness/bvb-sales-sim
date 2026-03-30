@@ -7,7 +7,11 @@ export async function POST() {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
     const systemInstruction = `You are a lead persona generator for a bulk vending machine sales training simulator. Generate a unique, realistic prospect persona. Return ONLY a JSON object with these exact keys:
-- "name": A realistic full name (first and last)
+- "name": A realistic full name (first and last). CRITICAL RULES FOR THE NAME:
+  * NEVER use the name "Marcus Thorne". This name is STRICTLY PROHIBITED.
+  * NEVER repeat a name you have used before.
+  * Choose from a globally diverse set of ethnicities and regions. Examples include but are not limited to: West African (Yoruba, Igbo, Akan), East African (Amhara, Swahili), South Asian (Hindi, Tamil, Bengali, Punjabi), East Asian (Chinese, Japanese, Korean, Vietnamese), Southeast Asian (Filipino, Thai, Malay), Latin American (Mexican, Brazilian, Colombian, Argentine), Middle Eastern (Arabic, Persian, Turkish, Kurdish), European (Slavic, Nordic, Germanic, Celtic, Mediterranean), Pacific Islander, Indigenous/First Nations, Caribbean.
+  * Mix first names from one culture with last names from another for realistic multicultural results.
 - "age": Number between 22 and 70
 - "gender": Either "Male" or "Female"
 - "credit_score": Number between 500 and 850
@@ -18,7 +22,7 @@ export async function POST() {
 - "initial_objection": A 1-2 sentence opening statement this prospect would say on a sales call. Make it specific to their persona_type and budget. If budget < 5000, the objection MUST be about lack of capital.
 - "voice_id": If gender is "Male" and age > 50, use "mark". If gender is "Male" and age <= 50, use "david". If gender is "Female" and age > 50, use "zira". If gender is "Female" and age <= 50, use "samantha".
 
-Make each persona feel distinct—vary names, ages, financial situations, and attitudes. Be creative but realistic.`;
+Make each persona feel distinct—vary names, ages, financial situations, and attitudes. Be creative but realistic. Every generated name must be UNIQUE and come from a DIFFERENT cultural background than the last.`;
 
     const response = await ai.models.generateContent({
       model: "models/gemini-3.1-flash-lite-preview",

@@ -19,7 +19,7 @@ function SimulationContent() {
   const [leadName, setLeadName] = useState(searchParams.get("name") || "Skeptical Calgary Investor");
   const [leadPackage, setLeadPackage] = useState(searchParams.get("pkg") || "$45K Route Package");
   const [leadPersona, setLeadPersona] = useState(searchParams.get("persona") || "Highly defensive about risk.");
-  const [leadAvatar, setLeadAvatar] = useState(searchParams.get("avatar") || `https://i.pravatar.cc/300?u=fallback`);
+  const [leadUrgency, setLeadUrgency] = useState("Attention");
   const [initialMessage, setInitialMessage] = useState(searchParams.get("initialMsg") || "I'm interested.");
   const [customGender, setCustomGender] = useState(searchParams.get("gender") || "Male");
   const [customAge, setCustomAge] = useState(searchParams.get("age") || "45");
@@ -49,7 +49,7 @@ function SimulationContent() {
           setLeadBudget(data.budget?.toString() || "10000");
           setLeadCreditScore(data.credit_score?.toString() || "720");
           setVoiceId(data.voice_id || "");
-          setLeadAvatar(`https://i.pravatar.cc/300?u=${encodeURIComponent(data.name)}`);
+          setLeadUrgency(data.urgency || "Attention");
           
           setMessages([{
             id: "1",
@@ -224,8 +224,15 @@ function SimulationContent() {
         </div>
 
         <div className="flex-1 flex flex-col justify-center">
-          <div className="w-32 h-32 md:w-48 md:h-48 rounded-full overflow-hidden mb-6 border-4 border-[var(--color-surface-container-high)]">
-            <img src={leadAvatar} alt="Lead Avatar" className="w-full h-full object-cover" style={{ filter: 'grayscale(100%) contrast(110%)' }} />
+          <div className={`w-24 h-24 md:w-32 md:h-32 rounded-full flex items-center justify-center mb-6 border-4 border-[var(--color-surface-container-high)] text-3xl md:text-4xl font-extrabold text-white tracking-wide ${
+            leadUrgency === 'Urgency' ? 'bg-gradient-to-br from-red-600 to-red-900' :
+            leadUrgency === 'Trust' ? 'bg-gradient-to-br from-blue-600 to-blue-900' :
+            leadUrgency === 'Attention' ? 'bg-gradient-to-br from-amber-600 to-amber-900' :
+            'bg-gradient-to-br from-slate-600 to-slate-800'
+          }`}>
+            {leadName.trim().split(/\s+/).length >= 2
+              ? `${leadName.trim().split(/\s+/)[0][0]}${leadName.trim().split(/\s+/).slice(-1)[0][0]}`.toUpperCase()
+              : leadName.slice(0, 2).toUpperCase()}
           </div>
           <div className="text-[var(--color-on-surface-variant)] text-xs tracking-widest uppercase mb-2">
             Active Lead
