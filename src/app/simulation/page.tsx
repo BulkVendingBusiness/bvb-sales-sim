@@ -77,6 +77,7 @@ function SimulationContent() {
   const [coachAdvice, setCoachAdvice] = useState<string | null>(null);
   const [isCoachLoading, setIsCoachLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -176,6 +177,20 @@ function SimulationContent() {
     } finally {
       setIsCoachLoading(false);
     }
+  };
+
+  const handleAdviceClick = () => {
+    if (!coachAdvice) return;
+    
+    // Extract script if present, else use full text
+    const scriptMatch = coachAdvice.match(/\[SCRIPT\]([\s\S]*?)\[\/SCRIPT\]/);
+    const textToInject = scriptMatch ? scriptMatch[1].trim() : coachAdvice;
+    
+    setInput(textToInject);
+    
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 0);
   };
 
   const renderCoachAdvice = (text: string) => {
@@ -337,15 +352,24 @@ function SimulationContent() {
 
         {/* Coach Advice Bubble */}
         {coachAdvice && (
-          <div className="mx-8 mb-24 p-6 bg-[var(--color-surface-container-high)] border border-[var(--color-secondary)] rounded-[var(--radius-DEFAULT)] relative shadow-ambient animate-in fade-in slide-in-from-bottom-4 duration-300 z-10">
+          <div 
+            onClick={handleAdviceClick}
+            className="mx-8 mb-24 p-6 bg-[var(--color-surface-container-high)] border border-[var(--color-secondary)] rounded-[var(--radius-DEFAULT)] relative shadow-ambient animate-in fade-in slide-in-from-bottom-4 duration-300 z-10 cursor-pointer hover:bg-[var(--color-surface-bright)] transition-colors group"
+            title="Click to copy into chat input"
+          >
             <div className="absolute top-0 left-0 w-2 h-full bg-[var(--color-secondary)] rounded-l-[var(--radius-DEFAULT)]" />
-            <div className="text-[var(--color-secondary)] text-xs font-bold tracking-widest uppercase mb-2 ml-4">
-              Coach Alex Says:
+            <div className="flex justify-between items-center mb-2 ml-4">
+              <div className="text-[var(--color-secondary)] text-xs font-bold tracking-widest uppercase">
+                Coach Alex Says:
+              </div>
+              <div className="text-[var(--color-secondary)] text-[10px] uppercase font-bold tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                Click to Insert ↳
+              </div>
             </div>
-            <div className="text-[var(--color-on-surface)] font-medium text-lg ml-4 whitespace-pre-wrap">
+            <div className="text-[var(--color-on-surface)] font-medium text-lg ml-4 whitespace-pre-wrap relative z-10 pointer-events-none">
               {renderCoachAdvice(coachAdvice)}
             </div>
-            <div className="absolute -bottom-3 right-12 w-6 h-6 bg-[var(--color-surface-container-high)] border-r border-b border-[var(--color-secondary)] rotate-45" />
+            <div className="absolute -bottom-3 right-12 w-6 h-6 bg-[var(--color-surface-container-high)] border-r border-b border-[var(--color-secondary)] rotate-45 group-hover:bg-[var(--color-surface-bright)] transition-colors" />
           </div>
         )}
 
@@ -375,6 +399,7 @@ function SimulationContent() {
               🎤
             </button>
             <input
+              ref={inputRef}
               type="text"
               name="prompt"
               value={input}
