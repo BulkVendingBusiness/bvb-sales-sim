@@ -37,6 +37,10 @@ function SimulationContent() {
     async function initLead() {
       if (leadId) {
         const { supabase } = await import('@/utils/supabase');
+        
+        // Try to fetch an active call
+        const { data: callData } = await supabase.from('calls').select('*').eq('lead_id', leadId).eq('status', 'active').single();
+        
         const { data } = await supabase.from('leads').select('*').eq('id', leadId).single();
         if (data) {
           setLeadName(data.name);
@@ -51,11 +55,25 @@ function SimulationContent() {
           setVoiceId(data.voice_id || "");
           setLeadUrgency(data.urgency || "Attention");
           
-          setMessages([{
-            id: "1",
-            role: "assistant",
-            content: data.initial_objection,
-          }]);
+          if (callData && callData.transcript && callData.transcript.length > 0) {
+            setMessages(callData.transcript);
+          } else {
+            const initialTranscript = [{
+              id: "1",
+              role: "assistant" as const,
+              content: data.initial_objection,
+            }];
+            setMessages(initialTranscript);
+            
+            // Insert fresh active call
+            if (leadId && !leadId.startsWith("local")) {
+              await supabase.from('calls').insert({
+                lead_id: leadId,
+                status: 'active',
+                transcript: initialTranscript
+              });
+            }
+          }
         }
       } else {
         setMessages([{
@@ -98,6 +116,22 @@ function SimulationContent() {
       }
     }
   }, []);
+
+  // Auto-save logic
+  useEffect(() => {
+    async function saveTranscript() {
+      if (!isInitializing && messages.length > 0 && leadId && !leadId.startsWith("local")) {
+        const { supabase } = await import('@/utils/supabase');
+        await supabase.from('calls')
+          .update({ transcript: messages })
+          .eq('lead_id', leadId)
+          .eq('status', 'active');
+      }
+    }
+    
+    const timeoutId = setTimeout(saveTranscript, 1000);
+    return () => clearTimeout(timeoutId);
+  }, [messages, isInitializing, leadId]);
 
   const toggleRecording = () => {
     if (isRecording && recognition) {

@@ -21,6 +21,15 @@ CREATE TABLE IF NOT EXISTS simulations (
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
+CREATE TABLE IF NOT EXISTS calls (
+  id uuid default gen_random_uuid() primary key,
+  lead_id uuid references leads(id) on delete cascade not null,
+  status text not null default 'active',
+  transcript jsonb not null default '[]'::jsonb,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now())
+);
+
 -- Company Configuration table
 CREATE TABLE IF NOT EXISTS company_rules (
   rule_key text primary key,

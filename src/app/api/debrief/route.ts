@@ -54,8 +54,14 @@ export async function POST(req: Request) {
         chat_history: messages,
         performance_grades: jsonResult
       });
+      
+      const { error: updateError } = await supabase.from("calls").update({ status: 'completed' }).eq('lead_id', leadId).eq('status', 'active');
+      if (updateError) {
+        console.error("Failed to mark active call as completed:", updateError);
+      }
+
       if (error) {
-        console.error("FAiled to save simulation to DB:", error);
+        console.error("Failed to save simulation to DB:", error);
       }
     }
 

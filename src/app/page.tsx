@@ -20,6 +20,7 @@ type Lead = {
 
 export default function LeadInventoryDashboard() {
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [activeCallLeadIds, setActiveCallLeadIds] = useState<Set<string>>(new Set());
   const [isSpawning, setIsSpawning] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [customName, setCustomName] = useState("");
@@ -33,16 +34,26 @@ export default function LeadInventoryDashboard() {
 
   // Fetch leads from Supabase on mount
   useEffect(() => {
-    async function fetchLeads() {
-      const { data, error } = await supabase
+    async function fetchLeadsAndCalls() {
+      const { data: leadsData, error: leadsError } = await supabase
         .from("leads")
         .select("*")
         .order("created_at", { ascending: false });
-      if (data && !error) {
-        setLeads(data as Lead[]);
+        
+      if (leadsData && !leadsError) {
+        setLeads(leadsData as Lead[]);
+      }
+
+      const { data: callsData } = await supabase
+        .from("calls")
+        .select("lead_id")
+        .eq("status", "active");
+        
+      if (callsData) {
+        setActiveCallLeadIds(new Set(callsData.map((c: any) => c.lead_id)));
       }
     }
-    fetchLeads();
+    fetchLeadsAndCalls();
   }, []);
 
   // Spawn a new lead via Gemini
@@ -286,13 +297,24 @@ export default function LeadInventoryDashboard() {
               &ldquo;{lead.initial_objection}&rdquo;
             </p>
 
-            {/* Start Call Button */}
+            {/* Start / Resume Call Button */}
             <div className="mt-auto">
               <Link
                 href={`/simulation?leadId=${lead.id}&isCustom=true`}
-                className="block text-center w-full bg-primary-gradient text-[var(--color-on-primary-fixed)] text-sm font-bold uppercase tracking-wider px-6 py-4 rounded-[var(--radius-DEFAULT)] hover:shadow-ambient transition-all duration-300"
+                className={`flex items-center justify-center gap-2 w-full text-sm font-bold uppercase tracking-wider px-6 py-4 rounded-[var(--radius-DEFAULT)] hover:shadow-ambient transition-all duration-300 ${
+                  activeCallLeadIds.has(lead.id) 
+                    ? "bg-[#1E293B] border border-[#38BDF8] text-[#38BDF8] hover:bg-[#38BDF8] hover:text-black"
+                    : "bg-primary-gradient text-[var(--color-on-primary-fixed)]"
+                }`}
               >
-                Start Call
+                {activeCallLeadIds.has(lead.id) ? (
+                  <>
+                    <span className="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
+                    Resume Call
+                  </>
+                ) : (
+                  "Start Call"
+                )}
               </Link>
             </div>
           </div>
