@@ -47,7 +47,7 @@ export default function LeadInventoryDashboard() {
       const { data: callsData } = await supabase
         .from("calls")
         .select("lead_id")
-        .eq("status", "active");
+        .in("status", ["active", "paused"]);
         
       if (callsData) {
         setActiveCallLeadIds(new Set(callsData.map((c: any) => c.lead_id)));

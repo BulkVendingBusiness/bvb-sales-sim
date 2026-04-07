@@ -336,13 +336,30 @@ function SimulationContent() {
         )}
 
         {/* Chat Header (Glassmorphism) */}
-        <div className="glass-header sticky top-0 z-10 p-6 flex items-center justify-between border-b border-[var(--color-surface-container)]">
-          <h2 className="text-xl font-bold">Live Roleplay Session</h2>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-[var(--radius-sm)] bg-[var(--color-tertiary)] animate-pulse"></span>
-            <span className="text-[var(--color-on-surface-variant)] text-xs tracking-widest uppercase">
-              Recording
-            </span>
+        <div className="glass-header sticky top-0 z-10 p-4 md:p-6 flex items-center justify-between border-b border-[var(--color-surface-container)]">
+          <h2 className="text-xl font-bold hidden sm:block">Live Roleplay Session</h2>
+          <div className="flex items-center gap-4 ml-auto">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-[var(--radius-sm)] bg-[var(--color-tertiary)] animate-pulse"></span>
+              <span className="text-[var(--color-on-surface-variant)] text-xs tracking-widest uppercase hidden md:inline-block">
+                Recording
+              </span>
+            </div>
+            
+            <button
+              onClick={() => {
+                sessionStorage.setItem("sales-sim-session", JSON.stringify({
+                  leadName,
+                  leadPackage,
+                  messages,
+                  leadId: leadId || "local"
+                }));
+                window.location.href = "/debrief";
+              }}
+              className="bg-[var(--color-error)] text-white text-xs md:text-sm font-bold uppercase tracking-wider px-4 py-2 md:px-6 md:py-3 rounded-[var(--radius-DEFAULT)] hover:brightness-110 shadow-[0_0_10px_rgba(255,110,132,0.3)] transition-all flex items-center gap-2"
+            >
+              End & Analyze
+            </button>
           </div>
         </div>
 
