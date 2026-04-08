@@ -10,6 +10,7 @@
     "deploy": "next build && npx firebase-tools deploy"
   },
   "dependencies": {
+    "@google-cloud/text-to-speech": "^5.0.0",
     "@google/genai": "^1.47.0",
     "@supabase/supabase-js": "^2.100.1",
     "next": "16.2.1",
